@@ -51,7 +51,11 @@ def write_results_table(adata, filename, all=True, alpha=0.05):
 def read_data(input_file, sample_anno_file=None, dtype='float64'):
     assert input_file is not None, 'input_file path specified is None'
 
-    ext = os.path.splitext(input_file)[-1].lower()
+    base, ext = os.path.splitext(input_file)
+    if ext == '.gz':
+        base, ext = os.path.splitext(base)
+    ext = ext.lower()
+
     assert ext in ['.csv', '.h5ad'], (
         'input_file has to be either a csv or h5ad file')
 
@@ -75,8 +79,8 @@ def read_data(input_file, sample_anno_file=None, dtype='float64'):
 def read_sample_anno(sample_anno_file, adata):
     assert sample_anno_file is not None, 'sample_anno_file specified is None'
 
-    sample_anno = pd.read_csv(sample_anno_file, sep=",", header=0,
-                              index_col=0).fillna(np.nan)
+    sample_anno = pd.read_csv(sample_anno_file, sep=",", header=0).fillna(np.nan)
+    
     adata.obs = sort_sample_anno(sample_anno, adata)
 
     return adata
